@@ -293,12 +293,12 @@
       {
         id: 0, month: "MARZO", emoji: "💧", title: "Fluyendo como el Agua",
         desc: "<strong>Reto físico (45 seg):</strong> Todos de pie (o sentados) hacen ondas suaves con brazos, hombros y cintura imitando el movimiento de un río limpio. ¡Soltemos la tensión!",
-        type: "timer", seconds: 45
+        type: "timer", seconds: 20
       },
       {
         id: 1, month: "ABRIL", emoji: "🌍", title: "Escudo de la Capa de Ozono",
         desc: "<strong>Reto físico (45 seg):</strong> Dibujen círculos gigantes alrededor de su cuerpo con ambos brazos estirados, protegiendo el planeta y estirando espalda y pecho.",
-        type: "timer", seconds: 45
+        type: "timer", seconds: 20
       },
       {
         id: 2, month: "MAYO", emoji: "🦜", title: "Eco de la Naturaleza",
@@ -338,7 +338,7 @@
       {
         id: 9, month: "DICIEMBRE", emoji: "🎄", title: "Cierre Navideño Sostenible",
         desc: "<strong>Gran Estiramiento Final (45 seg):</strong> Estiren brazos bien arriba como encendiendo una estrella eficiente, respiren profundo 3 veces y escriban en el chat su compromiso verde para 2027.",
-        type: "timer", seconds: 45
+        type: "timer", seconds: 20
       }
     );
 
@@ -373,8 +373,8 @@
         zone.innerHTML = `<div class="timer-box" id="timer-display">00:${act.seconds}</div><button class="btn" onclick="startTimer(${act.seconds})">▶️ Iniciar Temporizador</button>`;
       } else if (act.type === "sound") {
         zone.innerHTML = `
-          <button class="btn" onclick="playRealisticBird()">🦜 Sonido 1 (Ave)</button>
-          <button class="btn" onclick="playRainSound()">🌧️ Sonido 2 (Lluvia)</button>
+          <button class="btn" onclick="playRealisticBird()">  Sonido 1 </button>
+          <button class="btn" onclick="playRainSound()"> Sonido 2 </button>
           <br>
           <button class="btn secondary" onclick="document.getElementById('sound-ans').style.display='block'">👁️ Revelar respuestas</button>
           <p id="sound-ans" style="display:none; font-size:1.15rem; color:#2ecc71; margin-top:12px;">Sonido 1: Canto de ave tropical 🦜 | Sonido 2: Lluvia en el bosque 🌧️</p>
