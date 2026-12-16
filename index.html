@@ -508,7 +508,7 @@
       setTimeout(() => el.classList.remove("lit"), 350);
     }
     function playBinSequence() {
-      const seq =; // Blanca, Verde, Blanca, Negra
+      const seq = new Array(0, 1, 0, 2); // Blanca, Verde, Blanca, Negra
       seq.forEach((b, idx) => {
         setTimeout(() => flashBin(b), idx * 650);
       });
