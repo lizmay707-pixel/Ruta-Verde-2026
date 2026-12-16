@@ -201,7 +201,26 @@
   </header>
 
   <main class="board" id="board"></main>
+ <div style="margin-top: 28px; text-align: center;">
+    <button class="btn secondary" style="font-size: 1.15rem; padding: 14px 28px; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.3);" onclick="finishSession()">
+      🎉 Terminar Pausa Activa 2026
+    </button>
+  </div>
 
+  <!-- Pantalla Final de Agradecimiento -->
+  <div class="modal" id="finish-modal">
+    <div class="modal-content" style="border-color: #2ecc71; background: linear-gradient(145deg, #163829, #0d261b);">
+      <button class="close-btn" onclick="document.getElementById('finish-modal').classList.remove('active')">✖</button>
+      <div style="font-size: 3.5rem; margin-bottom: 10px;">🌍✨🎄</div>
+      <h2 style="font-size: 1.8rem; color: #f1c40f; margin-bottom: 12px;">¡Gracias por ser parte del cambio en 2026!</h2>
+      <div class="instruction" style="font-size: 1.08rem; line-height: 1.6; text-align: left;">
+        <p style="margin-top: 0;">Hoy recorrimos juntos un año lleno de movimiento, aprendizaje y conciencia ambiental. Cada pequeño gesto —apagar una luz, llevar tu termo, separar un residuo o regalarle 15 minutos de bienestar a tu cuerpo— suma mucho más de lo que imaginas.</p>
+        <p style="margin-bottom: 0; color: #2ecc71; font-weight: bold;">🌱 Que en 2027 sigamos curiosos, activos y comprometidos con cuidar nuestro hogar común, demostrando que aprender sobre el planeta también puede ser un espacio para disfrutar, recargar energía y conectar como equipo.</p>
+      </div>
+      <p style="font-size: 1.1rem; color: #f1c40f; font-weight: bold; margin: 15px 0;">¡Felices fiestas y un 2027 lleno de acciones verdes! 💚</p>
+      <button class="btn" onclick="document.getElementById('finish-modal').classList.remove('active')">Cerrar mensaje</button>
+    </div>
+  </div>
   <div class="modal" id="modal">
     <div class="modal-content">
       <button class="close-btn" onclick="closeModal()">✖</button>
@@ -634,6 +653,14 @@
     }
 
     renderBoard();
+    function finishSession() {
+      // Melodía corta de celebración
+      const notes = new Array(523.25, 659.25, 783.99, 1046.50);
+      notes.forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 0.35, 'triangle'), i * 160);
+      });
+      document.getElementById("finish-modal").classList.add("active");
+    }
   </script>
 </body>
 </html>
