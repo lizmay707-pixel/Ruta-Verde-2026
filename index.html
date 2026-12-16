@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Gran Rewind Verde 2026 - Pausa Activa</title>
+  <style>
+    :root {
+      --bg: #0f291e;
+      --card: #173c2c;
+      --accent: #2ecc71;
+      --gold: #f1c40f;
+      --red: #e74c3c;
+      --text: #f4f7f5;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b4d37, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 2rem; color: var(--gold); text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+    p.subtitle { margin: 5px 0 0; opacity: 0.9; font-size: 1.05rem; }
+
+    /* Tablero de meses */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 1000px;
+      margin-top: 10px;
+    }
+    .tile {
+      background: var(--card);
+      border: 2px solid rgba(46, 204, 113, 0.3);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .tile:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .tile.done {
+      border-color: var(--accent);
+      background: #144530;
+    }
+    .tile.done::after {
+      content: "✅";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 1.1rem;
+    }
+    .tile .emoji { font-size: 2.3rem; display: block; margin-bottom: 8px; }
+    .tile .month { font-weight: bold; font-size: 1.1rem; color: var(--gold); }
+    .tile .title { font-size: 0.88rem; margin-top: 4px; opacity: 0.9; }
+
+    /* Modal de actividad */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #163829;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      max-width: 720px;
+      width: 100%;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+    }
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 18px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .modal h2 { margin: 5px 0 10px; color: var(--accent); }
+    .instruction {
+      background: rgba(0,0,0,0.25);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #0b2217;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      margin: 5px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.92; transform: scale(1.02); }
+    .btn.secondary { background: var(--gold); }
+    .btn.danger { background: var(--red); color: #fff; }
+
+    /* Temporizador */
+    .timer-box {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--gold);
+      margin: 10px 0;
+    }
+
+    /* Minijuego Cartas (Junio) */
+    .cards-area {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .game-card {
+      width: 130px;
+      height: 160px;
+      background: #235942;
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.35s;
+      padding: 10px;
+    }
+    .game-card.shuffle { transform: scale(0.9) rotate(8deg); }
+
+    /* Minijuego Impactos (Agosto) */
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 15px 0;
+    }
+    .room-item {
+      background: #1f4e3a;
+      border: 2px dashed rgba(255,255,255,0.3);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .room-item.found {
+      background: #145a32;
+      border: 2px solid var(--accent);
+    }
+
+    /* Minijuego Canecas (Noviembre) */
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .bin {
+      height: 110px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.15s, transform 0.15s;
+      border: 3px solid rgba(255,255,255,0.4);
+    }
+    .bin.lit { opacity: 1; transform: scale(1.08); box-shadow: 0 0 20px #fff; }
+    .bin.white { background: #ecf0f1; color: #111; }
+    .bin.green { background: #27ae60; color: #fff; }
+    .bin.black { background: #2c3e50; color: #fff; }
+    .bin.red { background: #c0392b; color: #fff; }
+
+    /* Escape Room (Septiembre) */
+    .code-input {
+      font-size: 1.5rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      width: 140px;
+      text-align: center;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎄🌍 El Gran Rewind Verde 2026</h1>
+    <p class="subtitle">Haz clic en cada mes para revivir nuestras pausas activas ambientales (15 min)</p>
+  </header>
+
+  <main class="board" id="board"></main>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">✖</button>
+      <span class="badge" id="modal-month">MES</span>
+      <h2 id="modal-title">Título</h2>
+      <div class="instruction" id="modal-desc">Instrucciones</div>
+      <div id="interactive-zone"></div>
+      <div style="margin-top: 18px;">
+        <button class="btn secondary" onclick="markDone()">✅ Marcar mes completado</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sintetizador simple de audio (sin archivos externos)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, duration = 0.35, type = 'sine') {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playBirdSound() {
+      [1200, 1600, 1400, 1900].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.15, 'triangle'), i * 160);
+      });
+    }
+
+    const activities = [
+      {
+        id: 0, month: "MARZO", emoji: "💧", title: "Fluyendo como el Agua",
+        desc: "<strong>Reto físico (45 seg):</strong> Todos de pie (o sentados) hacen ondas suaves con brazos, hombros y cintura imitando el movimiento de un río limpio. ¡Soltemos la tensión!",
+        type: "timer", seconds: 45
+      },
+      {
+        id: 1, month: "ABRIL", emoji: "🌍", title: "Escudo de la Capa de Ozono",
+        desc: "<strong>Reto físico (45 seg):</strong> Dibujen círculos gigantes alrededor de su cuerpo con ambos brazos estirados, protegiendo el planeta y estirando espalda y pecho.",
+        type: "timer", seconds: 45
+      },
+      {
+        id: 2, month: "MAYO", emoji: "🦜", title: "Eco de la Naturaleza",
+        desc: "<strong>Adivina sin hablar:</strong> Escuchen el sonido. Si creen que es un <strong>AVE</strong>, muevan brazos como alas. Si es <strong>LLUVIA/AGUA</strong>, marchen rápido en su puesto.",
+        type: "sound"
+      },
+      {
+        id: 3, month: "JUNIO", emoji: "🃏", title: "Las 3 Cartas del Hábito",
+        desc: "<strong>Encuentra la acción correcta:</strong> Observa dónde está <em>'Apagar luces y equipos'</em>, baraja las cartas y vota con tu cuerpo: <strong>1</strong> = Manos arriba | <strong>2</strong> = Manos en hombros | <strong>3</strong> = Manos en cintura.",
+        type: "cards"
+      },
+      {
+        id: 4, month: "JULIO", emoji: "🎨", title: "Dibujo Ambiental en el Aire",
+        desc: "<strong>Reto creativo (45 seg):</strong> Usando primero la mano derecha, luego la izquierda y al final la nariz, dibujen en el aire la acción positiva que más recuerdan de este año (un árbol, el sol o una gota).",
+        type: "timer", seconds: 45
+      },
+      {
+        id: 5, month: "AGOSTO", emoji: "🔎", title: "Cazadores de Impactos",
+        desc: "<strong>Detecta los 3 desperdicios en casa/oficina:</strong> Cuando veas un impacto en pantalla, haz <strong>3 sentadillas suaves</strong> (o ponte de pie y siéntate) y lo marcamos aquí.",
+        type: "impacts"
+   },
+{
+        id: 6, month: "SEPTIEMBRE", emoji: "🔐", title: "Mini Escape Room Verde",
+        desc: "<strong>Abre el candado de 3 dígitos:</strong><br>1️⃣ ¿Cuántas R principales hay (Reducir, Reutilizar, Reciclar)?<br>2️⃣ ¿En qué bolsa va el plástico limpio (1=Blanca, 2=Negra)?<br>3️⃣ ¿Cuántos planetas Tierra tenemos?",
+        type: "escape"
+      },
+      {
+        id: 7, month: "OCTUBRE", emoji: "🧠", title: "Simón Dice Express",
+        desc: "<strong>Memoria + Acción (45 seg):</strong> Haz clic en el botón para lanzar la orden relámpago de Simón Dice para todo el equipo.",
+        type: "simon_says"
+      },
+      {
+        id: 8, month: "NOVIEMBRE", emoji: "♻️", title: "Secuencia de Canecas",
+        desc: "<strong>Memoriza el ritmo y muévete:</strong><br>⬜ Blanca = Brazos arriba | 🟩 Verde = Brazos en cruz | ⬛ Negra = Manos a rodillas | 🟥 Roja = Marcha rápida.",
+        type: "bins"
+      },
+      {
+        id: 9, month: "DICIEMBRE", emoji: "🎄", title: "Cierre Navideño Sostenible",
+        desc: "<strong>Gran Estiramiento Final (45 seg):</strong> Estiren brazos bien arriba como encendiendo una estrella eficiente, respiren profundo 3 veces y escriban en el chat su compromiso verde para 2027.",
+        type: "timer", seconds: 45
+      }
+    ];
+
+    let currentIdx = 0;
+    let timerInterval = null;
+    const completed = new Set();
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      activities.forEach((act, idx) => {
+        const div = document.createElement("div");
+        div.className = "tile" + (completed.has(idx) ? " done" : "");
+        div.innerHTML = `<span class="emoji">${act.emoji}</span><div class="month">${act.month}</div><div class="title">${act.title}</div>`;
+        div.onclick = () => openActivity(idx);
+        board.appendChild(div);
+      });
+    }
+
+    function openActivity(idx) {
+      currentIdx = idx;
+      clearInterval(timerInterval);
+      const act = activities[idx];
+      document.getElementById("modal-month").textContent = act.month;
+      document.getElementById("modal-title").textContent = `${act.emoji} ${act.title}`;
+      document.getElementById("modal-desc").innerHTML = act.desc;
+
+      const zone = document.getElementById("interactive-zone");
+      zone.innerHTML = "";
+
+      if (act.type === "timer") {
+        zone.innerHTML = `<div class="timer-box" id="timer-display">00:${act.seconds}</div><button class="btn" onclick="startTimer(${act.seconds})">▶️ Iniciar Temporizador</button>`;
+      } else if (act.type === "sound") {
+        zone.innerHTML = `
+          <button class="btn" onclick="playBirdSound()">🔊 Reproducir Sonido Misterioso</button>
+          <button class="btn secondary" onclick="document.getElementById('sound-ans').style.display='block'">👁️ Revelar respuesta</button>
+          <p id="sound-ans" style="display:none; font-size:1.2rem; color:#2ecc71; margin-top:12px;">¡Es un AVE tropical! 🦜 (Todos mueven brazos como alas)</p>
+        `;
+      } else if (act.type === "cards") {
+        setupCards(zone);
+      } else if (act.type === "impacts") {
+        setupImpacts(zone);
+      } else if (act.type === "escape") {
+        zone.innerHTML = `
+          <div style="margin:15px 0;">
+            <input type="text" id="escape-code" class="code-input" maxlength="3" placeholder="000" />
+            <button class="btn" onclick="checkEscape()">🔓 Abrir Candado</button>
+          </div>
+          <p id="escape-msg" style="font-weight:bold; min-height:24px;"></p>
+        `;
+      } else if (act.type === "simon_says") {
+        const orders = [
+          "Simón dice: ¡Toca algo VERDE cerca de ti, haz 5 elevaciones de talones y muestra tu termo!",
+          "Simón dice: ¡Estira los brazos como un árbol 5 seg y señala un aparato que desconectarás hoy!",
+          "Simón dice: ¡Da una vuelta en tu puesto, respira profundo y haz pulgar arriba a la cámara!"
+        ];
+        zone.innerHTML = `
+          <button class="btn" onclick="document.getElementById('simon-text').textContent='${orders[0]}'">🎲 Orden 1</button>
+          <button class="btn" onclick="document.getElementById('simon-text').textContent='${orders[1]}'">🎲 Orden 2</button>
+          <button class="btn" onclick="document.getElementById('simon-text').textContent='${orders[2]}'">🎲 Orden 3</button>
+          <p id="simon-text" style="font-size:1.2rem; color:#f1c40f; margin-top:15px; font-weight:bold;">Presiona un botón para lanzar el reto</p>
+        `;
+      } else if (act.type === "bins") {
+        setupBins(zone);
+      }
+
+      document.getElementById("modal").classList.add("active");
+    }
+
+    function startTimer(sec) {
+      clearInterval(timerInterval);
+      let left = sec;
+      const disp = document.getElementById("timer-display");
+      disp.textContent = `00:${left < 10 ? '0' + left : left}`;
+      timerInterval = setInterval(() => {
+        left--;
+        disp.textContent = `00:${left < 10 ? '0' + left : left}`;
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          disp.textContent = "¡Tiempo cumplido! 🎉";
+          playTone(880, 0.5);
+        }
+      }, 1000);
+    }
+
+    // Lógica Junio: 3 Cartas
+    let cardContents = ["💡 Apagar luces", "🥤 Vaso desechable", "🛍️ Bolsa plástica"];
+    let cardsHidden = false;
+    function setupCards(zone) {
+      cardContents = ["💡 Apagar luces", "🥤 Vaso desechable", "🛍️ Bolsa plástica"];
+      cardsHidden = false;
+      zone.innerHTML = `<div class="cards-area" id="cards-area"></div><button class="btn" onclick="shuffleCards()">🔀 Voltear y Barajar</button><button class="btn secondary" onclick="revealCards()">👁️ Mostrar Cartas</button>`;
+      renderCards();
+    }
+    function renderCards() {
+      const area = document.getElementById("cards-area");
+      area.innerHTML = "";
+      cardContents.forEach((text, i) => {
+        const c = document.createElement("div");
+        c.className = "game-card";
+        c.innerHTML = cardsHidden ? `<span style="font-size:2rem">❓</span><br>Carta ${i + 1}` : text;
+        area.appendChild(c);
+      });
+    }
+    function shuffleCards() {
+      cardsHidden = true;
+      cardContents.sort(() => Math.random() - 0.5);
+      renderCards();
+      playTone(520, 0.2);
+      document.querySelectorAll(".game-card").forEach(el => {
+        el.classList.add("shuffle");
+        setTimeout(() => el.classList.remove("shuffle"), 350);
+      });
+    }
+    function revealCards() {
+      cardsHidden = false;
+      renderCards();
+      playTone(780, 0.3);
+    }
+
+    // Lógica Agosto: Impactos
+    function setupImpacts(zone) {
+      const items = [
+        { label: "🚰 Llave goteando", bad: true },
+        { label: "🌱 Planta en escritorio", bad: false },
+        { label: "🔌 Cargador sin celular", bad: true },
+        { label: "🥤 Termo reutilizable", bad: false },
+        { label: "💡 Luz prendida de día", bad: true },
+        { label: "📄 Papel reutilizado", bad: false }
+      ];
+      zone.innerHTML = `<div class="room-grid" id="room-grid"></div>`;
+      const grid = document.getElementById("room-grid");
+      items.forEach(it => {
+        const div = document.createElement("div");
+        div.className = "room-item";
+        div.textContent = it.label;
+        div.onclick = () => {
+          if (it.bad) {
+            div.classList.add("found");
+            div.textContent = "✅ ¡Corregido!";
+            playTone(660, 0.25);
+          } else {
+            playTone(220, 0.2, "sawtooth");
+          }
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    // Lógica Septiembre: Escape Room
+    function checkEscape() {
+      const val = document.getElementById("escape-code").value.trim();
+      const msg = document.getElementById("escape-msg");
+      if (val === "311") {
+        msg.style.color = "#2ecc71";
+        msg.textContent = "🎉 ¡CÓDIGO CORRECTO (3-1-1)! ¡Han escapado del cuarto ambiental!";
+        playTone(880, 0.5);
+      } else {
+        msg.style.color = "#e74c3c";
+        msg.textContent = "❌ Código incorrecto. Pista: 3 R, Bolsa 1 (Blanca), 1 Planeta.";
+        playTone(200, 0.3, "sawtooth");
+      }
+    }
+
+    // Lógica Noviembre: Secuencia de canecas
+    function setupBins(zone) {
+      zone.innerHTML = `
+        <div class="bins-grid">
+          <div class="bin white" id="bin-0" onclick="flashBin(0)">⬜ BLANCA<br>(Brazos arriba)</div>
+          <div class="bin green" id="bin-1" onclick="flashBin(1)">🟩 VERDE<br>(Brazos en cruz)</div>
+          <div class="bin black" id="bin-2" onclick="flashBin(2)">⬛ NEGRA<br>(Manos rodillas)</div>
+          <div class="bin red" id="bin-3" onclick="flashBin(3)">🟥 ROJA<br>(Marcha rápida)</div>
+        </div>
+        <button class="btn" onclick="playBinSequence()">▶️ Reproducir Secuencia de 4 Colores</button>
+      `;
+    }
+    const binFreqs = [523.25, 659.25, 783.99, 1046.50];
+    function flashBin(i) {
+      const el = document.getElementById(`bin-${i}`);
+      el.classList.add("lit");
+      playTone(binFreqs[i], 0.3);
+      setTimeout(() => el.classList.remove("lit"), 350);
+    }
+    function playBinSequence() {
+      const seq =; // Blanca, Verde, Blanca, Negra
+      seq.forEach((b, idx) => {
+        setTimeout(() => flashBin(b), idx * 650);
+      });
+    }
+
+    function markDone() {
+      completed.add(currentIdx);
+      renderBoard();
+      closeModal();
+      playTone(750, 0.3);
+    }
+
+    function closeModal() {
+      clearInterval(timerInterval);
+      document.getElementById("modal").classList.remove("active");
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
